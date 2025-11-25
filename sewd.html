@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>مدرسة السويدي الدولية - تفاعلي</title>
+<style>
+body { margin:0; font-family:Arial, sans-serif; background:#f0f4f8; }
+#splash { position:fixed; top:0; left:0; width:100%; height:100%; background:#004080; color:white; display:flex; justify-content:center; align-items:center; font-size:36px; z-index:9999; flex-direction:column; transition:opacity 1s ease;}
+#splash div { animation: bounce 1.2s infinite alternate; }
+@keyframes bounce { 0%{ transform:translateY(0);} 100%{transform:translateY(-20px);} }
+header { background:linear-gradient(to right, #004080, #0066cc); color:white; padding:25px; text-align:center; font-size:24px; letter-spacing:1px;}
+nav { width:20%; float:left; background:#e0e0e0; padding:20px; box-sizing:border-box; height:calc(100vh - 80px);}
+nav ul { list-style:none; padding:0; }
+nav li { margin-bottom:12px; cursor:pointer; padding:10px; border-radius:6px; transition:all 0.3s; font-weight:bold; }
+nav li:hover { background:#b0c4de; transform:scale(1.05); color:#004080; font-size:16px;}
+main { width:80%; float:left; padding:25px; box-sizing:border-box; }
+section { margin-bottom:20px; padding:20px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.15); transition:all 0.5s ease; opacity:0; transform:translateY(20px);}
+section.active-section { opacity:1; transform:translateY(0); }
+h2 { margin-top:0; font-size:28px; color:#004080; text-shadow:1px 1px 3px #aaa;}
+.content-area { display:flex; flex-wrap:wrap; gap:15px; }
+.video, .image-item, .book-item, .student-item { width:200px; height:130px; display:flex; justify-content:center; align-items:center; background:#cce5ff; border-radius:10px; cursor:pointer; transition:all 0.4s ease; flex-direction:column; box-shadow:0 4px 6px rgba(0,0,0,0.1);}
+.video:hover, .image-item:hover, .book-item:hover, .student-item:hover { transform:scale(1.1) rotate(-2deg); box-shadow:0 8px 12px rgba(0,0,0,0.2);}
+video, img { width:100%; height:100%; object-fit:cover; border-radius:8px; }
+button.add-btn { margin-top:10px; padding:10px 18px; font-size:15px; cursor:pointer; border:none; border-radius:6px; background:#004080; color:white; transition:all 0.3s;}
+button.add-btn:hover { background:#0066cc; transform:scale(1.05);}
+#commentInput { width:75%; padding:10px; margin-right:5px; }
+#commentContainer p { background:#e0f7fa; padding:8px; border-radius:5px; margin-bottom:5px; text-align:right; transition:all 0.3s;}
+.student-item img { width:90px; height:90px; margin-bottom:6px; border-radius:50%; border:2px solid #004080;}
+</style>
+</head>
+<body>
+
+<div id="splash">
+    <div>💻 مدرسة السويدي الدولية</div>
+    <div style="font-size:22px; margin-top:15px;">ابدأ رحلتك في البرمجة!</div>
+</div>
+
+<header>
+<h1>مدرسة السويدي الدولية للتكنولوجيا التطبيقية</h1>
+</header>
+
+<nav>
+<h2>القائمة</h2>
+<ul>
+<li onclick="showSection('home')">الرئيسية</li>
+<li onclick="showSection('videos')">الفيديوهات</li>
+<li onclick="showSection('photos')">الصور</li>
+<li onclick="showSection('books')">الكتب</li>
+<li onclick="showSection('chat')">الدردشة</li>
+<li onclick="showSection('topStudents')">الأوائل</li>
+</ul>
+</nav>
+
+<main>
+<section id="home" class="active-section">
+<h2>الرئيسية</h2>
+<p style="font-size:18px; line-height:1.6;">مدرستنا تهدف إلى تعليم التكنولوجيا والبرمجة بطريقة ممتعة وتفاعلية لجميع الطلاب. نحن نركز على المهارات العملية والتطبيقية لنمكين الطلاب من المستقبل الرقمي. اكتشف فيديوهاتنا، كتبنا، وصور المشاريع!</p>
+<h3>كتب المدرسة</h3>
+<div class="content-area" id="homeBookContainer"></div>
+</section>
+
+<section id="videos">
+<h2>قسم الفيديوهات</h2>
+<div class="content-area" id="videoContainer"></div>
+<input type="file" id="videoFileInput" accept="video/*" style="display:none;" onchange="handleVideoUpload(event)">
+<button class="add-btn" onclick="document.getElementById('videoFileInput').click()">➕ أضف فيديو</button>
+</section>
+
+<section id="photos">
+<h2>قسم الصور</h2>
+<div class="content-area" id="photoContainer"></div>
+<input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+<button class="add-btn" onclick="document.getElementById('photoFileInput').click()">➕ أضف صورة</button>
+</section>
+
+<section id="books">
+<h2>قسم الكتب</h2>
+<div class="content-area" id="bookContainer"></div>
+<input type="file" id="bookFileInput" accept=".pdf,.txt,.docx,.epub,image/*" style="display:none;" onchange="handleBookUpload(event)">
+<button class="add-btn" onclick="document.getElementById('bookFileInput').click()">➕ أضف كتاب</button>
+</section>
+
+<section id="chat">
+<h2>صفحة الدردشة</h2>
+<div id="commentContainer" style="height:220px; overflow-y:auto; border:1px solid #ccc; padding:5px; border-radius:5px;"></div>
+<input type="text" id="commentInput" placeholder="أكتب رسالة...">
+<button class="add-btn" onclick="addComment()">➕ إرسال</button>
+</section>
+
+<section id="topStudents">
+<h2>صفحة الأوائل</h2>
+<div class="content-area" id="topContainer"></div>
+<button class="add-btn" onclick="addTopStudent()">➕ أضف طالب</button>
+<input type="file" id="studentPhotoInput" accept="image/*" style="display:none;" onchange="handleStudentPhoto(event)">
+</section>
+</main>
+
+<script>
+window.onload = function(){
+    setTimeout(() => {
+        const splash = document.getElementById('splash');
+        splash.style.opacity = 0;
+        setTimeout(()=> splash.style.display='none', 1000);
+        document.getElementById('home').classList.add('active-section');
+    }, 2000);
+}
+
+function showSection(id){
+    document.querySelectorAll('main section').forEach(sec => sec.classList.remove('active-section'));
+    document.getElementById(id).classList.add('active-section');
+}
+
+function handleVideoUpload(e){
+    const file = e.target.files[0];
+    if(file){
+        const url = URL.createObjectURL(file);
+        const video = document.createElement('video');
+        video.src = url; video.controls=true; video.className='video';
+        document.getElementById('videoContainer').appendChild(video);
+    }
+}
+
+function handlePhotoUpload(e){
+    const file = e.target.files[0];
+    if(file){
+        const url = URL.createObjectURL(file);
+        const img = document.createElement('img');
+        img.src = url; img.className='image-item';
+        document.getElementById('photoContainer').appendChild(img);
+    }
+}
+
+function handleBookUpload(e){
+    const file = e.target.files[0];
+    if(file){
+        const div = document.createElement('div');
+        div.className='book-item';
+        div.textContent=file.name;
+        document.getElementById('bookContainer').appendChild(div);
+
+        const homeDiv = div.cloneNode(true);
+        document.getElementById('homeBookContainer').appendChild(homeDiv);
+    }
+}
+
+function addComment(){
+    const text = document.getElementById('commentInput').value.trim();
+    if(text){
+        const p = document.createElement('p');
+        p.textContent=text;
+        document.getElementById('commentContainer').appendChild(p);
+        document.getElementById('commentContainer').scrollTop=document.getElementById('commentContainer').scrollHeight;
+        document.getElementById('commentInput').value='';
+    }
+}
+
+// إضافة طالب مع صورة
+let currentStudentName = '';
+function addTopStudent(){
+    const name = prompt("أدخل اسم الطالب:");
+    if(name){
+        currentStudentName = name;
+        document.getElementById('studentPhotoInput').click();
+    }
+}
+
+function handleStudentPhoto(e){
+    const file = e.target.files[0];
+    if(file && currentStudentName){
+        const url = URL.createObjectURL(file);
+        const div = document.createElement('div');
+        div.className='student-item';
+        const img = document.createElement('img');
+        img.src = url;
+        const p = document.createElement('p');
+        p.textContent = currentStudentName;
+        div.appendChild(img);
+        div.appendChild(p);
+        document.getElementById('topContainer').appendChild(div);
+        currentStudentName = '';
+    }
+}
+</script>
+
+</body>
+</html>
